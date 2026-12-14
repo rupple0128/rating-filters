@@ -11,11 +11,17 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extract and verify source archive
+        shell: pwsh
+        run: |
+          $source = [Convert]::FromBase64String((Get-Content artist-search/source.zip.b64 -Raw))
+          [IO.File]::WriteAllBytes("$pwd/artist-search/source.zip", $source)
+          if ((Get-FileHash artist-search/source.zip -Algorithm SHA256).Hash.ToLower() -ne "31e16f56feff5f7c9ca38fac7906ad8fa058b3d21e865727be0c936e8c0601ef") { throw "Source archive checksum mismatch" }
+          Expand-Archive artist-search/source.zip -DestinationPath artist-search -Force
       - uses: geode-sdk/build-geode-mod@main
         id: geode
         with:
           path: artist-search
-          target: Win64
           sdk: v6.1.0
           combine: false
       - uses: actions/upload-artifact@v4
