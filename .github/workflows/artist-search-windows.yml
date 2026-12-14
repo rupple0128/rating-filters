@@ -1,0 +1,25 @@
+name: Artist Search Windows
+on:
+  push:
+    branches: [artist-search-build]
+    paths: [artist-search/**]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: geode-sdk/build-geode-mod@main
+        id: geode
+        with:
+          path: artist-search
+          target: Win64
+          sdk: v6.1.0
+          combine: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArtistLevelSearch-Windows
+          path: output/*.geode
+          if-no-files-found: error
